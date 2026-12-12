@@ -4,6 +4,8 @@
 Coloured marked trails, contour lines, hill shading and the points of interest a rider needs, styled after the
 Mapy.cz outdoor map. Made for the Garmin Edge, and works on any Garmin that takes a `gmapsupp.img`.
 
+**Website:** <https://verbalius.github.io/osm-garmin-mtb-maps/>
+
 ![Live preview of the Garmin style with a selected area](docs/screenshots/hero.jpg)
 
 ## Why
