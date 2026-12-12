@@ -1,0 +1,5 @@
+# Labels are Latin only (code page 1252: the Edge MTB shows no Unicode map and no other code page).
+# mkgmap transliterates Cyrillic with data/translit (Ukrainian national romanisation, built by
+# scripts/build_translit.py). Its tables cannot drop a letter, so the soft and hard signs and the
+# apostrophe, which that romanisation leaves out, are removed here: Львів -> Lviv, Слов’янськ -> Sloviansk.
+mkgmap:option:latin=1 & name ~ '.*[Ѐ-ӿ].*' { set name='${name|subst:"ь=>"|subst:"Ь=>"|subst:"ъ=>"|subst:"Ъ=>"|subst:"’=>"|subst:"ʼ=>"}' }

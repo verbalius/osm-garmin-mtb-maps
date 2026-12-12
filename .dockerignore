@@ -1,0 +1,9 @@
+.git
+.venv
+.claude
+tools
+cache
+output
+**/__pycache__
+*.pyc
+.DS_Store

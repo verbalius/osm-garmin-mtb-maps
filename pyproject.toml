@@ -1,0 +1,13 @@
+[project]
+license = "GPL-3.0-or-later"
+name = "custom-garmin-maps"
+version = "0.1.0"
+description = "Browser UI to build Garmin maps from OpenStreetMap with a Mapy.cz-like style"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "pyhgtmap>=4.0",
+    "shapely>=2.0",
+]
+
+[tool.uv]
+package = false

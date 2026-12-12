@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- the page has its own dark theme: keep Dark Reader off (it would also invert the map) -->
+  <meta name="darkreader-lock">
+  <meta name="color-scheme" content="light dark">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("cgm.theme") || "auto";</script>
+  <title>Garmin map builder · OSM in Mapy.cz style</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<aside id="panel">
+  <header>
+    <h1>Garmin map builder</h1>
+    <div class="theme-wrap">
+      <div class="seg icons" id="theme" role="group" aria-label="Panel theme (the map always stays light)">
+        <button type="button" data-t="light" title="Light panel" aria-label="Light panel"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/><g stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"/></g></svg></button>
+        <button type="button" data-t="auto" title="Panel follows the system theme (the map always stays light)" aria-label="Automatic panel theme"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2.4a5.6 5.6 0 0 1 0 11.2z" fill="currentColor"/></svg></button>
+        <button type="button" data-t="dark" title="Dark panel (the map always stays light)" aria-label="Dark panel"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.6 10.2A6 6 0 0 1 5.8 2.4a6 6 0 1 0 7.8 7.8z" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+    <p class="sub">OpenStreetMap data · Mapy.cz-like outdoor style</p>
+  </header>
+
+  <div id="tool-warning" class="warn" hidden></div>
+
+  <section>
+    <form id="search-form" class="row search-row">
+      <input id="search" type="search" placeholder="Find a place…" autocomplete="off">
+      <button type="submit" class="secondary">Go</button>
+      <button type="button" id="btn-locate" class="secondary icon" title="Show my location" aria-label="Show my location">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 3 10.5l7.5 3L13.5 21z"/></svg>
+      </button>
+    </form>
+    <ul id="search-results" hidden></ul>
+  </section>
+
+  <section>
+    <h2>1. Select area</h2>
+    <div class="row tools">
+      <button type="button" id="btn-poly" class="secondary" title="Click corners on the map to draw a polygon">Polygon</button>
+      <button type="button" id="btn-draw" class="secondary" title="Drag on the map to draw a rectangle">Rectangle</button>
+      <button type="button" id="btn-view" class="secondary" title="Use the visible map area">This view</button>
+    </div>
+    <div class="row tools">
+      <button type="button" id="btn-country" class="secondary" title="The country at the centre of the map">Country</button>
+      <button type="button" id="btn-region" class="secondary" title="The region (state, province, kraj …) at the centre of the map">Region</button>
+    </div>
+    <p class="hint tip">Every tool adds to the area: rectangles, polygons, the country or region at the centre of the map, or <b>Add area</b> on a search result. Click a piece on the map to delete it.</p>
+    <div class="bbox-grid">
+      <label>North <input id="n" type="number" step="0.0001"></label>
+      <label>West <input id="w" type="number" step="0.0001"></label>
+      <label>East <input id="e" type="number" step="0.0001"></label>
+      <label>South <input id="s" type="number" step="0.0001"></label>
+    </div>
+    <div id="region-box" hidden>
+      <div class="neigh-label sel-head"><span>Selected areas <span id="neigh-status"></span></span>
+        <button type="button" id="btn-reset" class="small secondary" title="Remove every rectangle, polygon, country and region">Reset selection</button></div>
+      <div class="chips" id="shape-chips"></div>
+      <div class="chips" id="region-chips"></div>
+      <label id="islands-row" class="check islands" hidden title="Islands smaller than 5% of the main area are left out to keep the map small">
+        <input id="islands" type="checkbox"> <span id="islands-label">Include small islands</span></label>
+    </div>
+    <p id="area-info" class="hint">Draw a rectangle on the map, or drag its corners to adjust.</p>
+    <label id="overlap-row" class="check overlap">Border extension
+      <span class="overlap-input"><input id="buffer_km" type="number" min="0" max="50" step="1" value="0"> km</span>
+    </label>
+    <p class="hint overlap-hint">For a country or region: how far the map reaches over its border. Sea is cut back to 2 km.</p>
+  </section>
+
+  <section>
+    <h2>2. Options</h2>
+    <label class="field">Map name <input id="name" type="text" maxlength="40" value="OSM Mapy"></label>
+    <label class="check"><input id="contours" type="checkbox" checked> Contour lines
+      <select id="contour_step">
+        <option value="10">10 m</option><option value="20" selected>20 m</option>
+        <option value="25">25 m</option><option value="50">50 m</option><option value="100">100 m</option>
+      </select>
+    </label>
+    <label class="check"><input id="hillshade" type="checkbox" checked> Hill shading (DEM)</label>
+    <label class="check"><input id="routing" type="checkbox" checked> Routable (navigation &amp; address search)</label>
+    <fieldset id="pois"><legend>Points of interest</legend></fieldset>
+    <details>
+      <summary>Advanced</summary>
+      <label class="field">Data source
+        <select id="source">
+          <option value="auto" selected>Auto (Overpass or Geofabrik by size)</option>
+          <option value="overpass">Overpass API</option>
+          <option value="geofabrik">Geofabrik extract + osmium</option>
+        </select>
+      </label>
+      <label class="field">Family ID (1–65535; empty = automatic, a different one for each map name)
+        <input id="family_id" type="number" min="1" max="65535" placeholder="automatic"></label>
+      <label class="check"><input id="unicode" type="checkbox"> Unicode labels (the Edge MTB and some other Garmins do not show such maps; off = Western European letters, ř is written r)</label>
+    </details>
+  </section>
+
+  <section>
+    <button id="btn-build" class="primary" disabled>3. Build Garmin map</button>
+    <p id="build-msg" class="hint"></p>
+  </section>
+
+  <section>
+    <h2>Builds</h2>
+    <ul id="jobs"></ul>
+    <details class="howto">
+      <summary>How to install on the device</summary>
+      <ol>
+        <li>Connect the Garmin by USB (or put its microSD card in a reader).</li>
+        <li>Copy the <code>…-gmapsupp.img</code> file into the <code>Garmin</code> folder.
+          If a <code>gmapsupp.img</code> already exists, keep the new name; most devices load any <code>*.img</code> there.</li>
+        <li>On the device: Setup → Map → Map Information/Select Map → enable the new map, and
+          disable other maps of the same area so they don’t draw on top.</li>
+        <li>Hill shading shows on devices that support DEM (Fenix 6+, Edge 830+, GPSMAP 66/67, eTrex Touch …).</li>
+      </ol>
+    </details>
+  </section>
+  <section class="about">
+    <h2>About</h2>
+    <p>Builds Garmin maps from OpenStreetMap in a Mapy.cz-like outdoor style, with coloured marked trails,
+      contours and hill shading. Made for riding with a Garmin Edge.</p>
+    <dl class="about-grid">
+      <dt>Version</dt><dd id="app-version">–</dd>
+      <dt>Map compiler</dt><dd id="app-tools">–</dd>
+    </dl>
+    <p class="about-links">
+      <a href="https://github.com/verbalius/osm-garmin-mtb-maps" target="_blank" rel="noopener">Source code</a>
+      <a href="https://github.com/verbalius/osm-garmin-mtb-maps/issues" target="_blank" rel="noopener">Report a problem</a>
+      <a href="https://github.com/verbalius/osm-garmin-mtb-maps/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0 licence</a>
+    </p>
+    <p class="hint">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap
+      contributors</a> (ODbL). Built with mkgmap, splitter, osmium and pyhgtmap. Place search by Nominatim and Photon.
+      Not affiliated with Mapy.com or Garmin.</p>
+  </section>
+</aside>
+
+<main id="map"></main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet-polylineoffset@1.1.1/leaflet.polylineoffset.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/preview.js"></script>
+</body>
+</html>

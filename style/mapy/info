@@ -1,0 +1,8 @@
+# Mapy.cz-inspired outdoor style, derived from the mkgmap default style.
+summary: Mapy.cz-like outdoor style (OSM)
+version=1.0
+description {
+Outdoor map in the spirit of Mapy.cz/mapy.com: light green forests, orange/yellow
+road hierarchy, colour-marked hiking trails (red/blue/green/yellow), cycle routes,
+contour lines and hill shading.
+}
