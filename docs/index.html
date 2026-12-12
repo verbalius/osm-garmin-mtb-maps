@@ -140,12 +140,6 @@
   td:first-child { font-weight: 600; white-space: nowrap; }
   @media (max-width: 600px) { td:first-child { white-space: normal; } }
 
-  .note { display: flex; gap: 18px; align-items: flex-start; background: var(--paper); border: 1px solid var(--line);
-          border-radius: var(--radius); padding: 24px; margin-top: 36px; }
-  .flag { flex: none; width: 42px; height: 28px; border-radius: 4px; overflow: hidden; display: grid; grid-template-rows: 1fr 1fr; box-shadow: 0 0 0 1px rgba(0,0,0,.1); }
-  .flag span:first-child { background: #0057b7; } .flag span:last-child { background: #ffd700; }
-  .note p { margin: 0; color: var(--muted); }
-  .note strong { color: var(--ink); }
 
   footer { padding: 44px 0 56px; color: var(--muted); font-size: 14px; }
   footer .wrap { display: flex; gap: 24px; justify-content: space-between; flex-wrap: wrap; }
@@ -369,12 +363,6 @@ uv run python server.py --open</code></pre>
           <tr><td>Map compiler</td><td><a href="https://www.mkgmap.org.uk/">mkgmap</a> and splitter, with a custom style and TYP file</td></tr>
         </tbody>
       </table>
-
-      <div class="note">
-        <div class="flag" aria-hidden="true"><span></span><span></span></div>
-        <p><strong>Maps of Russia and Belarus are disabled</strong> because of the war they started against Ukraine.
-          Crimea and all other occupied territories are Ukraine, as under international law, and work normally.</p>
-      </div>
     </div>
   </section>
 </main>
